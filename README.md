@@ -16,7 +16,7 @@ Deterministic SVG icons for keys, schemas and policies. The same value always gi
 
 Attributes: `value`, `size` (default 48); `<visual-key>` also takes `rotation`.
 
-**Library**:
+**Library**: (works anywhere, no DOM needed; in a bundled app, `import 'visual-icons/elements'` registers the components)
 
 ```ts
 import { generateKeySvg, toKeyBytes, generateSchemaSvg, generatePolicySvg, toKindMarkBytes } from 'visual-icons';
