@@ -1,0 +1,19 @@
+{
+  "name": "visual-icons",
+  "version": "0.1.0",
+  "description": "Deterministic SVG icons for keys, schemas and policies, as functions and web components",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": ["src", "!src/__tests__"],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@happy-dom/global-registrator": "^20.7.0",
+    "@types/bun": "latest",
+    "typescript": "~5.9.3"
+  }
+}
