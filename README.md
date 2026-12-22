@@ -1,6 +1,6 @@
 # visual-icons
 
-Deterministic SVG icons for keys, schemas and policies. The same value always gives the same icon. No runtime dependencies.
+Deterministic [SVG icons (see here)](https://aaronp.github.io/visual-icon/) for keys, schemas and policies. The same value always gives the same icon. No runtime dependencies.
 
 ## Use it
 
