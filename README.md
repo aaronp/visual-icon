@@ -1,0 +1,41 @@
+# visual-icons
+
+Deterministic SVG icons for keys, schemas and policies. The same value always gives the same icon. No runtime dependencies.
+
+## Use it
+
+**Web components**: load the bundle from the Pages site, then:
+
+```html
+<script type="module" src="https://<user>.github.io/visual-icons/visual-icons.js"></script>
+
+<visual-key value="alice" size="48"></visual-key>
+<visual-schema value="my-schema-id"></visual-schema>
+<visual-policy value="my-policy-id"></visual-policy>
+```
+
+Attributes: `value`, `size` (default 48); `<visual-key>` also takes `rotation`.
+
+**Library**:
+
+```ts
+import { generateKeySvg, toKeyBytes, generateSchemaSvg, generatePolicySvg, toKindMarkBytes } from 'visual-icons';
+
+const svg = generateKeySvg(await toKeyBytes('alice'), { size: 48 });
+const schema = generateSchemaSvg(await toKindMarkBytes('schema', 'my-schema-id'));
+```
+
+**Single icon URL**: `https://<user>.github.io/visual-icons/?type=key|schema|policy&value=…[&size=N]` shows only that icon.
+It is rendered in the browser with JavaScript (GitHub Pages is static), so it can't be used as `<img src>`.
+
+## Develop
+
+```sh
+make dev     # bun ./index.html
+make test    # bun test
+make build   # dist/: demo site + visual-icons.js
+```
+
+Pushes to `master` deploy `dist/` to GitHub Pages (`.github/workflows/pages.yml`).
+
+The generators are copied from kerits-ui (`packages/kerits-ui/src/components/ui/visual-{key,mark}-svg.ts`) and must stay byte-identical in output.

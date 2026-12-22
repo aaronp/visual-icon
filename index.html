@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>visual-icons</title>
+    <style>
+      body { font: 15px/1.5 system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+      body.single { margin: 0; padding: 0; max-width: none; }
+      input { font: inherit; padding: 0.4rem 0.6rem; width: 100%; box-sizing: border-box; }
+      .icons { display: flex; gap: 2rem; margin: 1.5rem 0; align-items: end; }
+      figure { margin: 0; text-align: center; }
+      figcaption { font-size: 0.85rem; color: #666; }
+      pre { background: #f4f4f4; padding: 0.75rem; overflow-x: auto; font-size: 0.85rem; }
+    </style>
+  </head>
+  <body>
+    <main id="demo" hidden>
+      <h1>visual-icons</h1>
+      <p>Deterministic SVG icons for keys, schemas and policies: the same value always gives the same icon.</p>
+      <label>Value <input id="value" value="hello" autocomplete="off" /></label>
+      <div class="icons">
+        <figure><visual-key id="key" size="96"></visual-key><figcaption>&lt;visual-key&gt;</figcaption></figure>
+        <figure><visual-schema id="schema" size="96"></visual-schema><figcaption>&lt;visual-schema&gt;</figcaption></figure>
+        <figure><visual-policy id="policy" size="96"></visual-policy><figcaption>&lt;visual-policy&gt;</figcaption></figure>
+      </div>
+      <h2>Web component</h2>
+      <pre id="usage-element"></pre>
+      <h2>Library</h2>
+      <pre id="usage-lib"></pre>
+      <h2>Single icon URL</h2>
+      <p>Renders only the icon. Params: <code>type</code> (key | schema | policy), <code>value</code>, optional <code>size</code>.</p>
+      <ul id="links"></ul>
+    </main>
+    <script type="module" src="./src/page.ts"></script>
+  </body>
+</html>

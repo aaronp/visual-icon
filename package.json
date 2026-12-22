@@ -8,6 +8,8 @@
   },
   "files": ["src", "!src/__tests__"],
   "scripts": {
+    "dev": "bun ./index.html",
+    "build": "bun build ./index.html --outdir dist --minify && bun build ./src/index.ts --outdir dist --entry-naming visual-icons.js --minify",
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },
