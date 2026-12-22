@@ -7,7 +7,7 @@ Deterministic SVG icons for keys, schemas and policies. The same value always gi
 **Web components**: load the bundle from the Pages site, then:
 
 ```html
-<script type="module" src="https://<user>.github.io/visual-icons/visual-icons.js"></script>
+<script type="module" src="https://aaronp.github.io/visual-icon/visual-icons.js"></script>
 
 <visual-key value="alice" size="48"></visual-key>
 <visual-schema value="my-schema-id"></visual-schema>
@@ -25,7 +25,7 @@ const svg = generateKeySvg(await toKeyBytes('alice'), { size: 48 });
 const schema = generateSchemaSvg(await toKindMarkBytes('schema', 'my-schema-id'));
 ```
 
-**Single icon URL**: `https://<user>.github.io/visual-icons/?type=key|schema|policy&value=…[&size=N]` shows only that icon.
+**Single icon URL**: `https://aaronp.github.io/visual-icon/?type=key|schema|policy&value=…[&size=N]` shows only that icon.
 It is rendered in the browser with JavaScript (GitHub Pages is static), so it can't be used as `<img src>`.
 
 ## Develop
