@@ -1,5 +1,5 @@
 import { generateKeySvg, toKeyBytes } from './key-svg';
-import { generatePolicySvg, generateSchemaSvg, toKindMarkBytes } from './mark-svg';
+import { generateCircleSvg, generatePolicySvg, generatePolygonSvg, generateSchemaSvg, generateSquareSvg, toKindMarkBytes } from './mark-svg';
 
 /** Renders `svg(value, size, rotation)` into itself whenever an attribute changes. */
 abstract class VisualIcon extends HTMLElement {
@@ -44,10 +44,34 @@ class VisualPolicy extends VisualIcon {
   }
 }
 
+class VisualCircle extends VisualIcon {
+  async svg(value: string, size: number) {
+    return generateCircleSvg(await toKindMarkBytes('circle', value), { size });
+  }
+}
+
+class VisualSquare extends VisualIcon {
+  async svg(value: string, size: number) {
+    return generateSquareSvg(await toKindMarkBytes('square', value), { size });
+  }
+}
+
+class VisualPolygon extends VisualIcon {
+  static override observedAttributes = [...VisualIcon.observedAttributes, 'max-sides'];
+
+  async svg(value: string, size: number) {
+    const maxSides = Number(this.getAttribute('max-sides'));
+    return generatePolygonSvg(await toKindMarkBytes('polygon', value), { size, maxSides });
+  }
+}
+
 for (const [name, ctor] of [
   ['visual-key', VisualKey],
   ['visual-schema', VisualSchema],
   ['visual-policy', VisualPolicy],
+  ['visual-circle', VisualCircle],
+  ['visual-square', VisualSquare],
+  ['visual-polygon', VisualPolygon],
 ] as const) {
   if (!customElements.get(name)) customElements.define(name, ctor);
 }

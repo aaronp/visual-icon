@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   generatePolicySvg,
+  generatePolygonSvg,
   generateSchemaSvg,
   toKindMarkBytes,
 } from '../mark-svg.js';
@@ -31,6 +32,25 @@ describe('visual-mark-svg', () => {
     const a = await toKindMarkBytes('schema', 'seed-a');
     const b = await toKindMarkBytes('schema', 'seed-b');
     expect(generateSchemaSvg(a)).not.toBe(generateSchemaSvg(b));
+  });
+
+  test('polygon side count spans 3..maxSides and bad limits are safe', () => {
+    // setup: every possible value of the byte that picks the side count
+    const sides = (last: number, maxSides?: number) => {
+      const svg = generatePolygonSvg(new Uint8Array(32).fill(last, 31), { maxSides });
+      return svg.match(/points="([^"]+)"/)![1]!.split(' ').length;
+    };
+    const counts = (max?: number) => [...new Set(Array.from({ length: 256 }, (_, b) => sides(b, max)))].sort((a, b) => a - b);
+
+    // all counts up to the limit are reachable, none beyond it
+    expect(counts(6)).toEqual([3, 4, 5, 6]);
+    expect(counts(3)).toEqual([3]);
+
+    // too small clamps to a triangle; missing or NaN uses the default of 8
+    expect(counts(1)).toEqual([3]);
+    expect(counts(-5)).toEqual([3]);
+    expect(counts()).toEqual([3, 4, 5, 6, 7, 8]);
+    expect(counts(NaN)).toEqual(counts());
   });
 
   test('size option is reflected in SVG attributes', async () => {

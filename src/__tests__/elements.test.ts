@@ -1,7 +1,7 @@
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { generateKeySvg, toKeyBytes } from '../key-svg';
-import { generatePolicySvg, generateSchemaSvg, toKindMarkBytes } from '../mark-svg';
+import { generateCircleSvg, generatePolicySvg, generatePolygonSvg, generateSchemaSvg, generateSquareSvg, toKindMarkBytes } from '../mark-svg';
 
 beforeAll(async () => {
   GlobalRegistrator.register();
@@ -58,6 +58,31 @@ describe('visual icon elements', () => {
       expect(schema!.innerHTML).toBe(s);
       expect(policy!.innerHTML).toBe(p);
     });
+  });
+
+  test('circle and square use kind-scoped bytes', async () => {
+    // setup: mount both shapes with the same value
+    document.body.innerHTML = '<visual-circle value="x"></visual-circle><visual-square value="x"></visual-square>';
+    const [circle, square] = [...document.body.children];
+
+    // each should match its kind-scoped generator output
+    const c = dom(generateCircleSvg(await toKindMarkBytes('circle', 'x'), { size: 48 }));
+    const s = dom(generateSquareSvg(await toKindMarkBytes('square', 'x'), { size: 48 }));
+    await eventually(() => {
+      expect(circle!.innerHTML).toBe(c);
+      expect(square!.innerHTML).toBe(s);
+    });
+  });
+
+  test('polygon re-renders when max-sides changes', async () => {
+    // setup: a polygon limited to triangles
+    const bytes = await toKindMarkBytes('polygon', 'x');
+    const el = mount('<visual-polygon value="x" max-sides="3"></visual-polygon>');
+    await eventually(() => expect(el.innerHTML).toBe(dom(generatePolygonSvg(bytes, { maxSides: 3 }))));
+
+    // call out our method under test: raise the limit
+    el.setAttribute('max-sides', '200');
+    await eventually(() => expect(el.innerHTML).toBe(dom(generatePolygonSvg(bytes, { maxSides: 200 }))));
   });
 
   test('re-renders on attribute change', async () => {

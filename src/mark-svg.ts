@@ -1,7 +1,7 @@
 import { toKeyBytes } from './key-svg.js';
 
 export type VisualMarkPattern = 'marble' | 'facets' | 'contours' | 'plain';
-export type VisualMarkKind = 'schema' | 'policy';
+export type VisualMarkKind = 'schema' | 'policy' | 'circle' | 'square' | 'polygon';
 
 export type GenerateMarkOpts = {
   readonly size?: number;
@@ -14,7 +14,7 @@ export type GenerateMarkOpts = {
 
 export { toKeyBytes as toMarkBytes };
 
-/** Kind-scoped bytes so schema and policy marks never collide for the same seed. */
+/** Kind-scoped bytes so marks of different kinds never collide for the same seed. */
 export async function toKindMarkBytes(kind: VisualMarkKind, value: string | Uint8Array): Promise<Uint8Array> {
   if (typeof value === 'string') {
     return toKeyBytes(`${kind}:${value}`);
@@ -170,4 +170,37 @@ export function generatePolicySvg(bytes: Uint8Array, opts: GenerateMarkOpts = {}
   const symbol = `<circle cx="50" cy="31" r="${4 + (bytes[22]! % 3)}" fill="none" stroke="white" stroke-width="${strokeWidth}" opacity=".94"/><path d="M 50 35 V ${stemBottom}" stroke="white" stroke-width="${strokeWidth}" stroke-linecap="round"/><path d="M ${50 - beamHalf} ${beamY} Q 50 ${beamY - 5 - (bytes[23]! % 4)} ${50 + beamHalf} ${beamY}" fill="none" stroke="white" stroke-width="${strokeWidth}" stroke-linecap="round"/><path d="M ${50 - beamHalf} ${beamY} V ${beamY + chain} M ${50 + beamHalf} ${beamY} V ${beamY + chain}" stroke="white" stroke-width="${Math.max(1.5, strokeWidth * 0.7)}"/><path d="M ${50 - beamHalf - panW / 2} ${beamY + chain} Q ${50 - beamHalf} ${beamY + chain + 7} ${50 - beamHalf + panW / 2} ${beamY + chain} Z" fill="rgba(255,255,255,.9)"/><path d="M ${50 + beamHalf - panW / 2} ${beamY + chain} Q ${50 + beamHalf} ${beamY + chain + 7} ${50 + beamHalf + panW / 2} ${beamY + chain} Z" fill="rgba(255,255,255,.9)"/><path d="M 39 ${stemBottom} H 61" stroke="white" stroke-width="${strokeWidth}" stroke-linecap="round"/>`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="Policy visual mark"><defs><clipPath id="${clipId}"><path d="${sh.d}"/></clipPath></defs><path d="${sh.d}" fill="${colors.base}"/><g clip-path="url(#${clipId})">${texture}</g><path d="${sh.d}" fill="none" stroke="${colors.ink}" stroke-opacity=".38" stroke-width="${strokeWidth}" stroke-linejoin="round"/>${symbol}</svg>`;
+}
+
+export type GenerateShapeOpts = Omit<GenerateMarkOpts, 'varySilhouette' | 'preserveSymbol'>;
+
+function shapeSvg(label: string, shape: string, bytes: Uint8Array, opts: GenerateShapeOpts, clipId = clipIdFromBytes(bytes)): string {
+  const { size = 48, pattern = 'marble', detail = 4, strokeWidth = 3 } = opts;
+  const colors = palette(bytes);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${label} visual mark"><defs><clipPath id="${clipId}"><${shape}/></clipPath></defs><${shape} fill="${colors.base}"/><g clip-path="url(#${clipId})">${textureMarkup(pattern, bytes, colors, detail)}</g><${shape} fill="none" stroke="${colors.ink}" stroke-opacity=".35" stroke-width="${strokeWidth}" stroke-linejoin="round"/></svg>`;
+}
+
+export function generateCircleSvg(bytes: Uint8Array, opts: GenerateShapeOpts = {}): string {
+  return shapeSvg('Circle', 'circle cx="50" cy="50" r="42"', bytes, opts);
+}
+
+export function generateSquareSvg(bytes: Uint8Array, opts: GenerateShapeOpts = {}): string {
+  return shapeSvg('Square', 'rect x="10" y="10" width="80" height="80" rx="6"', bytes, opts);
+}
+
+export type GeneratePolygonOpts = GenerateShapeOpts & {
+  /** Upper bound on sides (default 8, minimum 3); the bytes pick a count from 3 to this. */
+  readonly maxSides?: number;
+};
+
+export function generatePolygonSvg(bytes: Uint8Array, opts: GeneratePolygonOpts = {}): string {
+  const max = Math.max(3, Math.floor(opts.maxSides || 8));
+  // ponytail: one byte picks the count, so it tops out at 258 sides (already a circle to the eye)
+  const sides = 3 + (bytes[31]! % (max - 2));
+  const points = Array.from({ length: sides }, (_, i) => {
+    const a = (2 * Math.PI * i) / sides;
+    return `${(50 + 44 * Math.sin(a)).toFixed(2)},${(50 - 44 * Math.cos(a)).toFixed(2)}`;
+  }).join(' ');
+  // the same value can have different side counts on one page, so the clip id includes the count
+  return shapeSvg('Polygon', `polygon points="${points}"`, bytes, opts, `${clipIdFromBytes(bytes)}-${sides}`);
 }
