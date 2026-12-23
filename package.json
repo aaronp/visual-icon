@@ -1,13 +1,16 @@
 {
   "name": "visual-icons",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Deterministic SVG icons for keys, schemas and policies, as functions and web components",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./elements": "./src/elements.ts"
   },
-  "files": ["src", "!src/__tests__"],
+  "files": [
+    "src",
+    "!src/__tests__"
+  ],
   "scripts": {
     "dev": "bun ./index.html",
     "build": "bun build ./index.html --outdir dist --minify && bun build ./src/bundle.ts --outdir dist --entry-naming visual-icons.js --minify",
